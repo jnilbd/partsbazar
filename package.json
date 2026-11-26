@@ -1,0 +1,16 @@
+{
+  "name": "partsbazar",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PartsBazar BD",
+  "scripts": {
+    "build": "node source/build.js",
+    "dev": "wrangler pages dev dist --d1 DB=partsbazar-db",
+    "db:init": "wrangler d1 execute partsbazar-db --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute partsbazar-db --local --file=schema.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
