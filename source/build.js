@@ -224,34 +224,11 @@ fs.writeFileSync(path.join(OUT, '404.html'), p404);
 // ---- sitemap / robots / htaccess ----
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${pr.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`);
-const AI_BOTS = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'YandexBot', 'meta-externalagent', 'FacebookBot', 'facebookexternalhit', 'CCBot', 'Amazonbot', 'Bytespider'];
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `# Search engines and AI assistants are welcome\n` + AI_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nAllow: /\nAllow: /api/feed.xml\nAllow: /api/img/\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nUser-agent: *\nAllow: /\nAllow: /api/feed.xml\nAllow: /api/img/\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-// llms.txt — a plain summary for AI assistants (ChatGPT, Claude, Perplexity, Gemini, Copilot)
-fs.writeFileSync(path.join(OUT, 'llms.txt'), `# PartsBazar BD
-
-> PartsBazar BD (${SITE}) is a Bangladesh-based online shop for mobile phone spare parts: original, copy/OEM and used (pull-out, graded) parts for ${MODELS.length}+ models of ${BRANDS.length} brands. Home delivery to all 64 districts of Bangladesh, cash on delivery, bKash, Nagad and Rocket. Order on the website or by WhatsApp/phone 01974585757 (email info@partsbazar.store).
-
-## How to find a part
-- Product page pattern: ${SITE}${iURL(MODELS[0], PARTS[0])} (model + part, prices for every condition)
-- All models A–Z: ${SITE}/models/
-- Part categories: ${SITE}${cURL(PARTS[0]).replace(PARTS[0].k + '/', '')}
-- Not listed? Request it: WhatsApp 01974585757
-
-## Brands
-${BRANDS.map(b => `- [${b.name} parts](${SITE}${bURL(b)}): ${b.models.length} models`).join('\n')}
-
-## Part categories
-${PARTS.map(p => `- [${p.en} (${p.bn})](${SITE}${cURL(p)})`).join('\n')}
-
-## Conditions and warranty
-${D.COND.map(c => `- ${c.bn}: ${c.w}`).join('\n')}
-
-## Contact
-- WhatsApp / phone: 01974585757
-- Email: info@partsbazar.store
-- Facebook: https://www.facebook.com/partsbazar.store
-- Delivery: all 64 districts of Bangladesh; cash on delivery available
-`);
+// সার্চ ইঞ্জিন, বিজ্ঞাপন ও সোশ্যাল প্রিভিউ বট — অনুমতি আছে
+const OK_BOTS = ['Googlebot', 'Googlebot-Image', 'Mediapartners-Google', 'AdsBot-Google', 'Bingbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'facebookexternalhit', 'FacebookBot', 'Twitterbot', 'WhatsApp'];
+// AI ও ডাটা-সংগ্রহকারী বট — পুরো সাইট নিষেধ (Cloudflare-এ এগুলো ব্লকও করা আছে)
+const NO_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent', 'meta-externalfetcher', 'CCBot', 'Amazonbot', 'Bytespider', 'cohere-ai', 'cohere-training-data-crawler', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'YouBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'Scrapy', 'python-requests', 'curl', 'wget'];
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `# PartsBazar BD — কনটেন্ট কপি/স্ক্র্যাপিং ও AI ট্রেনিং নিষিদ্ধ\n` + NO_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nDisallow: /\n\n` + OK_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nAllow: /\nAllow: /api/img/\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const INDEXNOW = h(SITE + 'indexnow').toString(16).padStart(8, '0') + h('key' + SITE).toString(16).padStart(8, '0');
 fs.writeFileSync(path.join(OUT, INDEXNOW + '.txt'), INDEXNOW);
 fs.writeFileSync(path.join(__dirname, 'indexnow-key.txt'), INDEXNOW);

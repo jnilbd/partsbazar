@@ -153,6 +153,8 @@ export async function onRequest(context) {
 
     // ---------- public ----------
     if (r === 'catalog') {
+      // pages.dev দিয়ে সরাসরি ডাটা নেওয়া বন্ধ (আসল ডোমেইনে edge guard আছে)
+      if (url.hostname.endsWith('.pages.dev') && !(me && me.role === 'admin')) return E('অনুমতি নেই', 403);
       const [ov, models, listings, imgs, st] = await Promise.all([all(env, 'SELECT id,price,stock FROM overrides'), all(env, 'SELECT id,brand,name,tier,created FROM models ORDER BY id'), all(env, "SELECT id,model,part,grade,price,area,name,phone,note,created FROM listings WHERE status='approved' ORDER BY id DESC LIMIT 300"), all(env, 'SELECT k,v FROM images'), settings(env)]);
       const overrides = {}; ov.forEach(o => overrides[o.id] = { price: o.price, stock: o.stock });
       const images = {}; imgs.forEach(i => images[i.k] = i.v);
