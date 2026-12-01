@@ -225,10 +225,12 @@ fs.writeFileSync(path.join(OUT, '404.html'), p404);
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${pr.toFixed(1)}</priority></url>`).join('\n')}\n</urlset>\n`);
 // সার্চ ইঞ্জিন, বিজ্ঞাপন ও সোশ্যাল প্রিভিউ বট — অনুমতি আছে
-const OK_BOTS = ['Googlebot', 'Googlebot-Image', 'Mediapartners-Google', 'AdsBot-Google', 'Bingbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'facebookexternalhit', 'FacebookBot', 'Twitterbot', 'WhatsApp'];
-// AI ও ডাটা-সংগ্রহকারী বট — পুরো সাইট নিষেধ (Cloudflare-এ এগুলো ব্লকও করা আছে)
-const NO_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent', 'meta-externalfetcher', 'CCBot', 'Amazonbot', 'Bytespider', 'cohere-ai', 'cohere-training-data-crawler', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'YouBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'Scrapy', 'python-requests', 'curl', 'wget'];
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `# PartsBazar BD — কনটেন্ট কপি/স্ক্র্যাপিং ও AI ট্রেনিং নিষিদ্ধ\n` + NO_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nDisallow: /\n\n` + OK_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nAllow: /\nAllow: /api/img/\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+const OK_BOTS = ['Googlebot', 'Googlebot-Image', 'Mediapartners-Google', 'AdsBot-Google', 'Bingbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'facebookexternalhit', 'FacebookBot', 'Twitterbot', 'WhatsApp',
+  // AI search & assistants: these send real visitors (ChatGPT/Claude/Perplexity/Gemini suggestions)
+  'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'meta-externalfetcher'];
+// AI ট্রেনিং ও ডাটা-সংগ্রহকারী বট — পুরো সাইট নিষেধ (AI সার্চ/অ্যাসিস্ট্যান্ট নয়) (Cloudflare-এ এগুলো ব্লকও করা আছে)
+const NO_BOTS = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Applebot-Extended', 'meta-externalagent', 'CCBot', 'Amazonbot', 'Bytespider', 'cohere-ai', 'cohere-training-data-crawler', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'YouBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'DataForSeoBot', 'Scrapy', 'python-requests', 'curl', 'wget'];
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `# PartsBazar BD — কনটেন্ট স্ক্র্যাপিং ও AI ট্রেনিং নিষিদ্ধ; সার্চ ইঞ্জিন ও AI সার্চ স্বাগত\n` + NO_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nDisallow: /\n\n` + OK_BOTS.map(b => `User-agent: ${b}`).join('\n') + `\nAllow: /\nAllow: /api/img/\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nUser-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account/\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const INDEXNOW = h(SITE + 'indexnow').toString(16).padStart(8, '0') + h('key' + SITE).toString(16).padStart(8, '0');
 fs.writeFileSync(path.join(OUT, INDEXNOW + '.txt'), INDEXNOW);
 fs.writeFileSync(path.join(__dirname, 'indexnow-key.txt'), INDEXNOW);
