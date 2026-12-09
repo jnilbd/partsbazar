@@ -119,6 +119,8 @@ ${keywords ? `<meta name="keywords" content="${esc(keywords)}">\n` : ''}<meta na
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<meta name="google-adsense-account" content="ca-pub-7129731267982735">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7129731267982735" crossorigin="anonymous"></script>
 <script type="application/ld+json" id="ld-org">${JSON.stringify(ORG)}</script>
 <script type="application/ld+json" id="ld-page">${ld.length ? JSON.stringify(ld.length === 1 ? ld[0] : ld) : ''}</script>
 </head>
@@ -234,6 +236,7 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), `# PartsBazar BD — কনটে
 const INDEXNOW = h(SITE + 'indexnow').toString(16).padStart(8, '0') + h('key' + SITE).toString(16).padStart(8, '0');
 fs.writeFileSync(path.join(OUT, INDEXNOW + '.txt'), INDEXNOW);
 fs.writeFileSync(path.join(__dirname, 'indexnow-key.txt'), INDEXNOW);
+fs.writeFileSync(path.join(OUT, 'ads.txt'), 'google.com, pub-7129731267982735, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT, '_headers'), `/*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
