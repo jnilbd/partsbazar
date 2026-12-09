@@ -433,9 +433,9 @@ footer .bot{border-top:1px solid #24324b;margin-top:26px;padding-top:16px;displa
 </svg><span>Parts<i style="color:#5ee0a8">Bazar</i><em>BD</em></span></a><p style="margin:0;max-width:340px">বাংলাদেশের মোবাইল টেকনিশিয়ান, দোকানদার আর সাধারণ ইউজারদের জন্য নতুন ও ইউজড মোবাইল পার্টসের এক জায়গার বাজার। স্যামসাং থেকে সিম্ফনি, আইফোন থেকে আইটেল, সব মডেলের পার্টস।</p></div>
       <div><h4>কেনাকাটা</h4><a href="#brands">সব ব্র্যান্ড</a><a href="#az">সব মডেল A–Z</a><a href="#cats">পার্টস ক্যাটাগরি</a><a href="#cat-display">ডিসপ্লে</a><a href="#cat-battery">ব্যাটারি</a></div>
       <div><h4>বিক্রেতা</h4><a href="#sell">ইউজড পার্টস বিক্রি</a><a href="#sell">দোকান হিসেবে যোগ দিন</a><a href="#sell">হোলসেল রেট</a></div>
-      <div><h4>যোগাযোগ</h4><a href="tel:+8801974585757">☎ কল: 01974585757</a><a href="https://wa.me/8801974585757" target="_blank" rel="noopener">💬 WhatsApp: 01974585757</a><a href="mailto:info@partsbazar.store">✉ info@partsbazar.store</a><a href="#help">রিটার্ন ও ওয়ারেন্টি</a><a href="#help">ডেলিভারি ও পেমেন্ট</a></div>
+      <div><h4>যোগাযোগ</h4><a href="tel:+8801974585757">☎ কল: 01974585757</a><a href="https://wa.me/8801974585757" target="_blank" rel="noopener">💬 WhatsApp: 01974585757</a><a href="mailto:info@partsbazar.store">✉ info@partsbazar.store</a><a href="/return-policy/">রিটার্ন ও ওয়ারেন্টি</a><a href="#help">ডেলিভারি ও পেমেন্ট</a><a href="/about/">আমাদের সম্পর্কে</a><a href="/privacy-policy/">প্রাইভেসি পলিসি</a><a href="/terms/">শর্তাবলি</a><a href="/contact/">যোগাযোগ</a></div>
     </div>
-    <div class="bot"><span>© ২০২৬ PartsBazar BD · পেমেন্ট: বিকাশ · নগদ · রকেট · ক্যাশ অন ডেলিভারি</span><span>প্রোটোটাইপ: দাম, স্টক ও দোকানের তথ্য নমুনা ডেটা</span></div>
+    <div class="bot"><span>© ২০২৬ PartsBazar BD · পেমেন্ট: বিকাশ · নগদ · রকেট · ক্যাশ অন ডেলিভারি</span><span><a href="/about/" style="color:inherit">আমাদের সম্পর্কে</a> · <a href="/privacy-policy/" style="color:inherit">প্রাইভেসি পলিসি</a> · <a href="/terms/" style="color:inherit">শর্তাবলি</a> · <a href="/return-policy/" style="color:inherit">রিটার্ন পলিসি</a> · <a href="/contact/" style="color:inherit">যোগাযোগ</a></span></div>
   </div>
 </footer>
 
@@ -614,10 +614,10 @@ const ST=!!window.PB_STATIC;
 function pathFor(hs){
   if(hs===''||hs==='home')return '/';if(hs==='brands')return '/brands/';if(hs==='cats')return '/parts/';if(hs==='sell')return '/sell/';if(hs==='az')return '/models/';if(['login','register','account','admin'].includes(hs))return '/'+hs+'/';if(hs==='help')return '/#help';if(hs==='search')return '#search';
   if(hs.startsWith('brand-'))return '/brand/'+hs.slice(6)+'/';if(hs.startsWith('model-'))return '/'+hs.slice(6)+'/';if(hs.startsWith('cat-'))return '/parts/'+hs.slice(4)+'/';
-  if(hs.startsWith('item-')){const [a,b]=hs.slice(5).split('--');return '/'+a+'/'+b+'/'}return null}
+  if(hs.startsWith('info-'))return '/'+hs.slice(5)+'/';if(hs.startsWith('item-')){const [a,b]=hs.slice(5).split('--');return '/'+a+'/'+b+'/'}return null}
 function routeFromPath(){const p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/index\.html$/,'');if(!p)return '';const g=p.split('/');
   if(g[0]==='brand'&&g[1])return 'brand-'+g[1];if(g[0]==='parts')return g[1]?'cat-'+g[1]:'cats';if(g[0]==='brands')return 'brands';if(g[0]==='models')return 'az';
-  if(['sell','login','register','account','admin'].includes(g[0]))return g[0];if(g[1])return 'item-'+g[0]+'--'+g[1];return 'model-'+g[0]}
+  if(['sell','login','register','account','admin'].includes(g[0]))return g[0];if(['about','contact','privacy-policy','terms','return-policy'].includes(g[0]))return 'info-'+g[0];if(g[1])return 'item-'+g[0]+'--'+g[1];return 'model-'+g[0]}
 function go(hs){if(ST&&hs!=='search')location.href=pathFor(hs);else if(location.hash==='#'+hs)route();else location.hash=hs}
 function fixLinks(root){if(!ST)return;(root||document).querySelectorAll('a[href^="#"]').forEach(a=>{const hs=a.getAttribute('href').slice(1);if(hs==='buy')return;const u=pathFor(hs);if(u)a.setAttribute('href',u)})}
 const MCOL=[['#1f2937','#4b5563'],['#0b6e4f','#22a67a'],['#1e3a8a','#4f74e3'],['#7c2d12','#d9622b'],['#d1d5db','#f8fafc'],['#5b21b6','#a78bfa'],['#9d174d','#f472b6'],['#115e59','#5eead4'],['#854d0e','#facc15'],['#334155','#a5b4c8']];
@@ -1556,6 +1556,7 @@ function route(){
   else if(hs.startsWith('model-')){const m=BY[hs.slice(6)];viewModel(hs.slice(6));if(m)setMeta(m.full+' পার্টস দাম: ডিসপ্লে, ব্যাটারি, ক্যামেরা | '+SITE_NAME,m.full+' এর সব পার্টস: ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা, ব্যাক কভার। অরিজিনাল, কপি ও ইউজড। '+D)}
   else if(hs.startsWith('cat-')){const p=PBY[hs.slice(4)];viewCat(hs.slice(4));nav='cats';if(p)setMeta('মোবাইল '+p.bn+' দাম বাংলাদেশে ('+p.en+') | '+SITE_NAME,'সব মডেলের মোবাইল '+p.bn+' ('+p.en+'): অরিজিনাল, কপি ও ইউজড। '+D)}
   else if(hs.startsWith('item-')){const [a,c]=hs.slice(5).split('--');const m=BY[a],p=PBY[c];viewItem(a,c);if(m&&p){const mn=Math.min(...offers(m,p).map(o=>o.price));setMeta(m.full+' '+p.en+' Price in BD | '+p.bn+' দাম '+tk(mn)+' থেকে','অরিজিনাল '+m.full+' '+p.bn+' ('+p.en+') এর দাম বাংলাদেশে '+tk(mn)+' থেকে শুরু। নতুন, কপি ও ইউজড, ওয়ারেন্টিসহ। '+D,productLD(m,p))}}
+  else if(hs.startsWith('info-')){if(!ST||!app.querySelector('.info-page'))location.href=pathFor(hs);nav=''}
   else{viewHome();nav='home'}
   document.querySelectorAll('#bnav [data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===nav));
   fixLinks(app);document.body.classList.toggle('is-admin',hs==='admin');
