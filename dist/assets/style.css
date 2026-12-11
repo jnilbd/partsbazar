@@ -364,3 +364,4 @@ footer a{display:block;padding:3px 0}
 footer a:hover{color:#fff}
 footer .bot{border-top:1px solid #24324b;margin-top:26px;padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
 @media(max-width:800px){footer .cols{grid-template-columns:1fr 1fr}}
+.pguide{line-height:1.85}.pguide h2{margin:0 0 10px}.pguide h3{margin:18px 0 6px;font-size:17px}.pguide p{margin:0 0 10px}

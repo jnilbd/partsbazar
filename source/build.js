@@ -33,8 +33,8 @@ const noop = () => { };
 const ctx = { window: { addEventListener: noop }, document: { referrer: '', title: '' }, location: { search: '', hostname: 'x', pathname: '/', hash: '' }, navigator: { userAgent: 'build' }, sessionStorage: { getItem: () => null, setItem: noop }, URLSearchParams, URL, console, setTimeout, fetch: () => Promise.reject(new Error('build')) };
 ctx.addEventListener = noop;
 vm.createContext(ctx);
-const D = vm.runInContext(pre + ';({BRANDS,MODELS,PARTS,COND,offers,TIER,tk,bn,h,symFor,BY,PBY,REG,regionOf,esc,modelArt})', ctx);
-const { BRANDS, MODELS, PARTS, offers, TIER, tk, h, symFor, REG, regionOf, esc, modelArt } = D;
+const D = vm.runInContext(pre + ';({BRANDS,MODELS,PARTS,COND,offers,TIER,tk,bn,h,symFor,BY,PBY,REG,regionOf,esc,modelArt,guideHTML,modelIntro,catIntro})', ctx);
+const { BRANDS, MODELS, PARTS, offers, TIER, tk, h, symFor, REG, regionOf, esc, modelArt, guideHTML, modelIntro, catIntro } = D;
 
 // ---- output dirs ----
 fs.mkdirSync(OUT, { recursive: true });
@@ -65,7 +65,7 @@ for (const m of MODELS) {
   if (fs.existsSync(path.join(OGD, m.slug + '.jpg'))) continue; // already generated
   const art = modelArt(m).replace('<svg viewBox="0 0 60 100"', '<svg x="760" y="70" width="300" height="500" viewBox="0 0 60 100"');
   const fs1 = m.full.length > 24 ? 50 : 62;
-  fs.writeFileSync(path.join(TMP, m.slug + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs><linearGradient id="bgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3fbf7"/><stop offset="1" stop-color="#d4efe2"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bgP)"/><circle cx="910" cy="320" r="260" fill="#0b6e4f" opacity=".08"/>${art}<g transform="translate(70 60) scale(1.3)">${markInner}</g><text x="170" y="118" font-family="Inter, Arial" font-weight="800" font-size="40" fill="#14213d">Parts<tspan fill="#0b6e4f">Bazar</tspan> <tspan fill="#e63946">BD</tspan></text><text x="70" y="290" font-family="Inter, Arial" font-weight="800" font-size="${fs1}" fill="#14213d">${xmlEsc(m.full)}</text><text x="70" y="360" font-family="Inter, Arial" font-weight="700" font-size="38" fill="#0b6e4f">Display · Battery · Camera · All Parts</text><text x="70" y="415" font-family="Inter, Arial" font-weight="600" font-size="30" fill="#5b6475">Original · Copy · Used — Cash on Delivery</text><rect x="70" y="470" width="430" height="64" rx="32" fill="#25d366"/><text x="285" y="512" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="29" fill="#fff">WhatsApp 01974585757</text></svg>`);
+  fs.writeFileSync(path.join(TMP, m.slug + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs><linearGradient id="bgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3fbf7"/><stop offset="1" stop-color="#d4efe2"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bgP)"/><circle cx="910" cy="320" r="260" fill="#0b6e4f" opacity=".08"/>${art}<g transform="translate(70 60) scale(1.3)">${markInner}</g><text x="170" y="118" font-family="Inter, Arial" font-weight="800" font-size="40" fill="#14213d">Parts<tspan fill="#0b6e4f">Bazar</tspan> <tspan fill="#e63946">BD</tspan></text><text x="70" y="290" font-family="Inter, Arial" font-weight="800" font-size="${fs1}" fill="#14213d">${xmlEsc(m.full)}</text><text x="70" y="360" font-family="Inter, Arial" font-weight="700" font-size="38" fill="#0b6e4f">Display · Battery · Camera · All Parts</text><text x="70" y="415" font-family="Inter, Arial" font-weight="600" font-size="30" fill="#5b6475">Original · Compatible · Used — Cash on Delivery</text><rect x="70" y="470" width="430" height="64" rx="32" fill="#25d366"/><text x="285" y="512" text-anchor="middle" font-family="Inter, Arial" font-weight="800" font-size="29" fill="#fff">WhatsApp 01974585757</text></svg>`);
 }
 if (fs.readdirSync(TMP).length) sh(`cd "${TMP}" && ls *.svg | xargs -P 8 -I{} sh -c 'rsvg-convert -w 1200 "{}" | convert png:- -resize 1000x -quality 70 "${OGD}/$(basename {} .svg).jpg"'`);
 fs.rmSync(TMP, { recursive: true, force: true });
@@ -137,16 +137,17 @@ const wrap = (crumb, inner) => `<div class="phead"><div class="wrap"><div class=
 const linkList = items => `<ul class="seo-list">${items.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}</ul>`;
 const D_COD = 'সারাদেশে ক্যাশ অন ডেলিভারি। কল/WhatsApp: 01974585757';
 const bURL = b => `/brand/${b.slug}/`, mURL = m => `/${m.slug}/`, cURL = p => `/parts/${p.k}/`, iURL = (m, p) => `/${m.slug}/${p.k}/`;
+const GUIDES = require('./guides.js');
 const bOf = m => BRANDS.find(b => b.name === m.brand);
 
 // ---- home ----
 page({
   url: '/', route: '', prio: 1.0,
   title: 'PartsBazar BD — মোবাইল পার্টস, নতুন ও ইউজড | ডিসপ্লে, ব্যাটারি, ক্যামেরা',
-  desc: `বাংলাদেশে ${MODELS.length}+ মোবাইল মডেলের অরিজিনাল, কপি ও ইউজড পার্টস: Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo, Infinix, Tecno, Symphony, Walton। ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা। ${D_COD}`,
+  desc: `বাংলাদেশে ${MODELS.length}+ মোবাইল মডেলের অরিজিনাল, কম্প্যাটিবল ও ইউজড পার্টস: Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo, Infinix, Tecno, Symphony, Walton। ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা। ${D_COD}`,
   keywords: 'mobile parts bd, mobile parts price in bangladesh, mobile display price in bd, mobile battery price bd, used mobile parts bd, iphone display price bd, samsung display price bd, মোবাইল পার্টস, মোবাইলের ডিসপ্লে দাম, মোবাইল ব্যাটারি দাম, ইউজড মোবাইল পার্টস',
   ld: [{ "@context": "https://schema.org", "@type": "WebSite", "name": "PartsBazar BD", "url": SITE + "/", "inLanguage": "bn-BD", "potentialAction": { "@type": "SearchAction", "target": SITE + "/?q={search_term_string}#search", "query-input": "required name=search_term_string" } }],
-  body: `<div class="wrap" style="padding:30px 16px"><h1>যেকোনো মোবাইলের যেকোনো পার্টস: নতুন ও ইউজড</h1><p>বাংলাদেশে সব মোবাইলের অরিজিনাল, কপি ও ইউজড পার্টস। ${D_COD}</p><h2>ব্র্যান্ড</h2>${linkList(BRANDS.map(b => [bURL(b), b.name + ' মোবাইল পার্টস']))}<h2>পার্টস ক্যাটাগরি</h2>${linkList(PARTS.map(p => [cURL(p), 'মোবাইল ' + p.bn + ' (' + p.en + ')']))}</div>`
+  body: `<div class="wrap" style="padding:30px 16px"><h1>যেকোনো মোবাইলের যেকোনো পার্টস: নতুন ও ইউজড</h1><p>বাংলাদেশে সব মোবাইলের অরিজিনাল, কম্প্যাটিবল ও ইউজড পার্টস। ${D_COD}</p><h2>ব্র্যান্ড</h2>${linkList(BRANDS.map(b => [bURL(b), b.name + ' মোবাইল পার্টস']))}<h2>পার্টস ক্যাটাগরি</h2>${linkList(PARTS.map(p => [cURL(p), 'মোবাইল ' + p.bn + ' (' + p.en + ')']))}<h2>গাইড ও টিপস</h2>${linkList(GUIDES.map(g => ['/guides/' + g.slug + '/', g.h1]))}</div>`
 });
 page({ url: '/brands/', route: 'brands', prio: 0.8, title: 'সব মোবাইল ব্র্যান্ডের পার্টস | PartsBazar BD', desc: `${BRANDS.length}টি ব্র্যান্ডের মোবাইল পার্টস: ${BRANDS.slice(0, 12).map(b => b.name).join(', ')}। ${D_COD}`, body: wrap('<a href="/">হোম</a> › সব ব্র্যান্ড', '<h1>সব ব্র্যান্ড</h1>') + `<div class="wrap">${linkList(BRANDS.map(b => [bURL(b), b.name]))}</div>` });
 page({ url: '/parts/', route: 'cats', prio: 0.8, title: 'মোবাইল পার্টস ক্যাটাগরি: ডিসপ্লে, ব্যাটারি, ক্যামেরা | PartsBazar BD', desc: `ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা, মাদারবোর্ডসহ ${PARTS.length}টি ক্যাটাগরির মোবাইল পার্টস। ${D_COD}`, body: wrap('<a href="/">হোম</a> › ক্যাটাগরি', '<h1>পার্টস ক্যাটাগরি</h1>') + `<div class="wrap">${linkList(PARTS.map(p => [cURL(p), p.bn]))}</div>` });
@@ -160,7 +161,7 @@ for (const [u, rt, t] of [['/login/', 'login', 'লগইন'], ['/register/', '
 for (const b of BRANDS) page({
   url: bURL(b), route: 'brand-' + b.slug, prio: 0.8,
   title: `${b.name} মোবাইল পার্টস দাম বাংলাদেশে: ডিসপ্লে, ব্যাটারি | ${b.name} Parts Price in BD`,
-  desc: `${b.name} এর ${b.models.length}টি মডেলের অরিজিনাল, কপি ও ইউজড পার্টস: ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা। ${D_COD}`,
+  desc: `${b.name} এর ${b.models.length}টি মডেলের অরিজিনাল, কম্প্যাটিবল ও ইউজড পার্টস: ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা। ${D_COD}`,
   keywords: `${b.name} parts price in bd, ${b.name} display price in bd, ${b.name} battery price bd, ${b.name} মোবাইল পার্টস`,
   ld: [crumbs([['হোম', '/'], ['ব্র্যান্ড', '/brands/'], [b.name, bURL(b)]])],
   body: wrap(`<a href="/">হোম</a> › <a href="/brands/">ব্র্যান্ড</a> › ${esc(b.name)}`, `<h1>${esc(b.name)} মোবাইল পার্টস</h1><p>${b.models.length}টি মডেল · ${REG[regionOf(b.name)]} ব্র্যান্ড</p>`) + `<div class="wrap">${linkList(b.models.map(m => [mURL(m), m.full + ' পার্টস']))}</div>`
@@ -170,10 +171,10 @@ for (const b of BRANDS) page({
 for (const p of PARTS) page({
   url: cURL(p), route: 'cat-' + p.k, prio: 0.8,
   title: `মোবাইল ${p.bn} দাম বাংলাদেশে | Mobile ${p.en} Price in BD`,
-  desc: `সব মডেলের মোবাইল ${p.bn} (${p.en}): অরিজিনাল, কপি ও ইউজড। Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo। ${D_COD}`,
+  desc: `সব মডেলের মোবাইল ${p.bn} (${p.en}): অরিজিনাল, কম্প্যাটিবল ও ইউজড। Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo। ${D_COD}`,
   keywords: `mobile ${p.en.toLowerCase()} price in bd, ${p.en.toLowerCase()} price bangladesh, মোবাইল ${p.bn} দাম`,
   ld: [crumbs([['হোম', '/'], ['ক্যাটাগরি', '/parts/'], [p.bn, cURL(p)]])],
-  body: wrap(`<a href="/">হোম</a> › <a href="/parts/">ক্যাটাগরি</a> › ${p.bn}`, `<h1>মোবাইল ${p.bn} (${p.en})</h1>`) + `<div class="wrap">${linkList(MODELS.map(m => [iURL(m, p), `${m.full} ${p.bn}: ${tk(minP(m, p))} থেকে`]))}</div>`
+  body: wrap(`<a href="/">হোম</a> › <a href="/parts/">ক্যাটাগরি</a> › ${p.bn}`, `<h1>মোবাইল ${p.bn} (${p.en})</h1>`) + `<div class="wrap"><div class="panel pguide" style="margin:16px 0">${catIntro(p)}</div>${linkList(MODELS.map(m => [iURL(m, p), `${m.full} ${p.bn}: ${tk(minP(m, p))} থেকে`]))}</div>`
 });
 
 // ---- models ----
@@ -182,10 +183,10 @@ for (const m of MODELS) {
   page({
     url: mURL(m), route: 'model-' + m.slug, prio: 0.7, og: ogOf(m),
     title: `${m.full} পার্টস দাম: ডিসপ্লে, ব্যাটারি, ক্যামেরা | ${m.full} Parts Price in BD`,
-    desc: `${m.full} এর সব পার্টস: ডিসপ্লে ${tk(minP(m, D.PBY.display))}, ব্যাটারি ${tk(minP(m, D.PBY.battery))} থেকে। অরিজিনাল, কপি ও ইউজড, ওয়ারেন্টিসহ। ${D_COD}`,
+    desc: `${m.full} এর সব পার্টস: ডিসপ্লে ${tk(minP(m, D.PBY.display))}, ব্যাটারি ${tk(minP(m, D.PBY.battery))} থেকে। অরিজিনাল, কম্প্যাটিবল ও ইউজড, ওয়ারেন্টিসহ। ${D_COD}`,
     keywords: `${m.full} parts price in bd, ${m.full} display price in bd, ${m.full} battery price, ${m.full} পার্টস দাম`,
     ld: [crumbs([['হোম', '/'], [b.name, bURL(b)], [m.name, mURL(m)]])],
-    body: wrap(`<a href="/">হোম</a> › <a href="${bURL(b)}">${esc(b.name)}</a> › ${esc(m.name)}`, `<h1>${esc(m.full)} পার্টস</h1><p>${TIER[m.tier]} · অরিজিনাল, কপি ও ইউজড</p>`) + `<div class="wrap">${linkList(PARTS.map(p => [iURL(m, p), `${m.full} ${p.bn} (${p.en}): ${tk(minP(m, p))} থেকে`]))}</div>`
+    body: wrap(`<a href="/">হোম</a> › <a href="${bURL(b)}">${esc(b.name)}</a> › ${esc(m.name)}`, `<h1>${esc(m.full)} পার্টস</h1><p>${TIER[m.tier]} · অরিজিনাল, কম্প্যাটিবল ও ইউজড</p>`) + `<div class="wrap"><div class="panel pguide" style="margin:16px 0"><h2>${esc(m.full)} পার্টস সম্পর্কে</h2>${modelIntro(m)}</div>${linkList(PARTS.map(p => [iURL(m, p), `${m.full} ${p.bn} (${p.en}): ${tk(minP(m, p))} থেকে`]))}</div>`
   });
 }
 
@@ -195,7 +196,7 @@ for (const m of MODELS) for (const p of PARTS) {
   const ld = [{
     "@context": "https://schema.org", "@type": "Product", "name": `${m.full} ${p.en}`, "alternateName": `${m.full} ${p.bn}`,
     "image": ogOf(m), "sku": sku(m, p), "mpn": sku(m, p), "category": "Mobile Phone Parts > " + p.en, "brand": { "@type": "Brand", "name": m.brand },
-    "description": `${m.full} ${p.en} (${p.bn}) for Bangladesh: original, copy/OEM and used options with warranty. Cash on delivery across Bangladesh.`,
+    "description": `${m.full} ${p.en} (${p.bn}) for Bangladesh: original, compatible (non-brand OEM) and used options with warranty. Cash on delivery across Bangladesh.`,
     "offers": os.map(o => ({ "@type": "Offer", "url": SITE + iURL(m, p), "name": o.c.bn, "priceCurrency": "BDT", "price": o.price, "priceValidUntil": VALID, "availability": o.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", "itemCondition": o.c.k === 'us' ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition", "seller": { "@id": SITE + "/#store" }, "shippingDetails": SHIP, "hasMerchantReturnPolicy": RETURNS }))
   }, crumbs([['হোম', '/'], [b.name, bURL(b)], [m.name, mURL(m)], [p.bn, iURL(m, p)]]), { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
     [`${m.full} ${p.bn} এর দাম কত?`, `বাংলাদেশে ${m.full} ${p.bn} (${p.en}) এর দাম ${tk(lo)} থেকে ${tk(hi)}: ${os.map(o => o.c.bn + ' ' + tk(o.price)).join(', ')}।`],
@@ -206,13 +207,14 @@ for (const m of MODELS) for (const p of PARTS) {
   page({
     url: iURL(m, p), route: `item-${m.slug}--${p.k}`, prio: 0.6, ogType: 'product', og: ogOf(m),
     title: `${m.full} ${p.en} Price in BD | ${p.bn} দাম ${tk(lo)} থেকে`,
-    desc: `${m.full} ${p.bn} (${p.en}) এর দাম বাংলাদেশে ${tk(lo)} থেকে শুরু। অরিজিনাল, কপি ও ইউজড, ওয়ারেন্টিসহ। ${D_COD}`,
+    desc: `${m.full} ${p.bn} (${p.en}) এর দাম বাংলাদেশে ${tk(lo)} থেকে শুরু। অরিজিনাল, কম্প্যাটিবল ও ইউজড, ওয়ারেন্টিসহ। ${D_COD}`,
     keywords: `${m.full} ${p.en.toLowerCase()} price in bd, ${m.full} ${p.en.toLowerCase()} price bangladesh, ${m.full} original ${p.en.split(' /')[0].toLowerCase()}, ${m.full} ${p.bn} দাম`,
     ld,
     body: wrap(`<a href="/">হোম</a> › <a href="${bURL(b)}">${esc(b.name)}</a> › <a href="${mURL(m)}">${esc(m.name)}</a> › ${p.bn}`,
       `<h1>${esc(m.full)} ${p.bn} (${p.en})</h1><p>দাম ${tk(lo)} থেকে ${tk(hi)}। ${D_COD}</p>`) +
       `<div class="wrap"><h2>দাম ও কন্ডিশন</h2><ul>${os.map(o => `<li>${o.c.bn}${o.grade ? ' (গ্রেড ' + o.grade + ')' : ''}: ${tk(o.price)}, ${o.c.w}</li>`).join('')}</ul>
       <h2>কখন ${p.bn} বদলাবেন</h2><ul>${symFor(p).map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="pguide">${guideHTML(m, p)}</div>
       <h2>${esc(m.name)} এর অন্যান্য পার্টস</h2>${linkList(PARTS.filter(x => x.k !== p.k).map(x => [iURL(m, x), `${m.full} ${x.bn}`]))}</div>`
   });
 }
@@ -221,7 +223,7 @@ for (const m of MODELS) for (const p of PARTS) {
 // ---- info / policy pages (AdSense ও ক্রেতার আস্থার জন্য জরুরি) ----
 const UPD = '৯ ডিসেম্বর ২০২৬';
 const infoPage = (url, h1, title, desc, html) => page({
-  url, route: 'info-' + url.replace(/\//g, ''), prio: 0.4, title: title + ' | PartsBazar BD', desc,
+  url, route: 'info-' + url.slice(1, -1), prio: 0.4, title: title + ' | PartsBazar BD', desc,
   ld: [crumbs([['হোম', '/'], [h1, url]])],
   body: wrap(`<a href="/">হোম</a> › ${h1}`, `<h1>${h1}</h1>`) + `<div class="wrap info-page" style="max-width:860px;padding:20px 16px 50px;line-height:1.85">${html}<p style="color:#5b6475;margin-top:28px">সর্বশেষ হালনাগাদ: ${UPD}</p></div>`
 });
@@ -230,7 +232,7 @@ const CONTACT = `<ul><li>ফোন ও WhatsApp: <a href="tel:+8801974585757">01
 infoPage('/about/', 'আমাদের সম্পর্কে', 'আমাদের সম্পর্কে', 'PartsBazar BD কারা, কী বিক্রি করে এবং কীভাবে কাজ করে। ঢাকা থেকে সারা বাংলাদেশে মোবাইল পার্টস ডেলিভারি।', `
 <p><b>PartsBazar BD</b> বাংলাদেশের একটি অনলাইন মোবাইল পার্টসের বাজার। ঢাকার গুলিস্তান ও মোতালেব প্লাজার মতো পাইকারি মার্কেটে না গিয়েও যেন মোবাইল টেকনিশিয়ান, দোকানদার আর সাধারণ ব্যবহারকারীরা ঘরে বসে সঠিক পার্টস পান, সেই লক্ষ্যে আমরা কাজ করি।</p>
 <h2>আমরা কী দিই</h2>
-<ul><li>Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo, Infinix, Tecno, Symphony, Walton সহ ${BRANDS.length}টি ব্র্যান্ডের ${MODELS.length}+ মডেলের পার্টস।</li><li>ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা, ব্যাক কভার, স্পিকারসহ ${PARTS.length}টি ক্যাটাগরি।</li><li>প্রতিটি পার্টসের অরিজিনাল, কপি/OEM এবং ইউজড অপশন, আলাদা দাম ও ওয়ারেন্টিসহ।</li><li>ইউজড পার্টস বিক্রি করতে চাইলে ফ্রি বিজ্ঞাপনের সুযোগ।</li></ul>
+<ul><li>Samsung, iPhone, Xiaomi, Realme, Oppo, Vivo, Infinix, Tecno, Symphony, Walton সহ ${BRANDS.length}টি ব্র্যান্ডের ${MODELS.length}+ মডেলের পার্টস।</li><li>ডিসপ্লে, ব্যাটারি, চার্জিং পোর্ট, ক্যামেরা, ব্যাক কভার, স্পিকারসহ ${PARTS.length}টি ক্যাটাগরি।</li><li>প্রতিটি পার্টসের অরিজিনাল, কম্প্যাটিবল (OEM) এবং ইউজড অপশন, আলাদা দাম ও ওয়ারেন্টিসহ।</li><li>ইউজড পার্টস বিক্রি করতে চাইলে ফ্রি বিজ্ঞাপনের সুযোগ।</li></ul>
 <h2>কীভাবে কাজ করি</h2>
 <p>ওয়েবসাইটে মডেল বেছে পার্টস অর্ডার করলে আমাদের টিম ফোনে মডেল ও কন্ডিশন মিলিয়ে নেয়, তারপর কুরিয়ারে পাঠায়। ঢাকায় সাধারণত ২৪–৪৮ ঘণ্টা আর ঢাকার বাইরে ২–৪ দিনে ডেলিভারি হয়। ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, রকেট ও অনলাইন পেমেন্ট নেওয়া হয়।</p>
 <p>মডেল নিয়ে সন্দেহ থাকলে ফোনের Settings › About phone এর স্ক্রিনশট WhatsApp-এ পাঠান, আমরা সঠিক পার্টস মিলিয়ে দেব। এতে ভুল পার্টস কেনার ঝুঁকি কমে।</p>
@@ -238,7 +240,7 @@ infoPage('/about/', 'আমাদের সম্পর্কে', 'আমাদ
 
 infoPage('/contact/', 'যোগাযোগ', 'যোগাযোগ করুন', 'PartsBazar BD এর সাথে যোগাযোগ: ফোন/WhatsApp 01974585757, ইমেইল info@partsbazar.store।', `
 <p>অর্ডার, দাম, মডেল মেলানো, ওয়ারেন্টি বা যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন। সাধারণত কয়েক ঘণ্টার মধ্যে উত্তর দেওয়া হয়।</p>${CONTACT}
-<h2>দ্রুত উত্তর পেতে</h2><ul><li>ফোনের মডেল নাম ও নম্বর লিখুন (যেমন: Samsung Galaxy A15, SM-A155F)।</li><li>কোন পার্টস লাগবে এবং কোন কন্ডিশন (অরিজিনাল/কপি/ইউজড) চান তা জানান।</li><li>অর্ডার করে থাকলে অর্ডার নম্বর দিন।</li></ul>`);
+<h2>দ্রুত উত্তর পেতে</h2><ul><li>ফোনের মডেল নাম ও নম্বর লিখুন (যেমন: Samsung Galaxy A15, SM-A155F)।</li><li>কোন পার্টস লাগবে এবং কোন কন্ডিশন (অরিজিনাল/কম্প্যাটিবল/ইউজড) চান তা জানান।</li><li>অর্ডার করে থাকলে অর্ডার নম্বর দিন।</li></ul>`);
 
 infoPage('/privacy-policy/', 'প্রাইভেসি পলিসি', 'প্রাইভেসি পলিসি (Privacy Policy)', 'PartsBazar BD কী তথ্য সংগ্রহ করে, কীভাবে ব্যবহার করে, কুকি ও Google AdSense বিজ্ঞাপন সংক্রান্ত নীতি।', `
 <p>PartsBazar BD (partsbazar.store) আপনার গোপনীয়তাকে গুরুত্ব দেয়। এই পাতায় বলা আছে আমরা কী তথ্য সংগ্রহ করি, কেন করি এবং আপনার কী অধিকার আছে। ওয়েবসাইট ব্যবহার করলে আপনি এই নীতিতে সম্মত হচ্ছেন।</p>
@@ -263,7 +265,7 @@ infoPage('/privacy-policy/', 'প্রাইভেসি পলিসি', 'প
 
 infoPage('/terms/', 'শর্তাবলি', 'শর্তাবলি (Terms & Conditions)', 'PartsBazar BD ব্যবহার, অর্ডার, দাম, পেমেন্ট ও ডেলিভারির শর্তাবলি।', `
 <p>partsbazar.store ব্যবহার বা অর্ডার করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।</p>
-<h2>পণ্য ও দাম</h2><ul><li>পণ্যের ছবি প্রতীকী হতে পারে; আসল পণ্যের রং বা ডিজাইনে সামান্য পার্থক্য থাকতে পারে।</li><li>বাজারদর অনুযায়ী দাম ও স্টক বদলাতে পারে। অর্ডার নিশ্চিত করার সময় ফোনে চূড়ান্ত দাম জানানো হয়।</li><li>অরিজিনাল, কপি/OEM ও ইউজড পণ্যের মান ও ওয়ারেন্টি আলাদা; প্রতিটি পণ্যের পাতায় তা লেখা থাকে।</li></ul>
+<h2>পণ্য ও দাম</h2><ul><li>পণ্যের ছবি প্রতীকী হতে পারে; আসল পণ্যের রং বা ডিজাইনে সামান্য পার্থক্য থাকতে পারে।</li><li>বাজারদর অনুযায়ী দাম ও স্টক বদলাতে পারে। অর্ডার নিশ্চিত করার সময় ফোনে চূড়ান্ত দাম জানানো হয়।</li><li>অরিজিনাল, কম্প্যাটিবল (OEM) ও ইউজড পণ্যের মান ও ওয়ারেন্টি আলাদা; প্রতিটি পণ্যের পাতায় তা লেখা থাকে।</li></ul>
 <h2>অর্ডার ও পেমেন্ট</h2><ul><li>অর্ডারের পর আমাদের প্রতিনিধি ফোনে মডেল ও কন্ডিশন যাচাই করেন। ভুল তথ্য বা যোগাযোগ না পেলে অর্ডার বাতিল হতে পারে।</li><li>ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, রকেট ও অনলাইন পেমেন্ট গ্রহণ করা হয়।</li></ul>
 <h2>ডেলিভারি</h2><p>ঢাকায় সাধারণত ২৪–৪৮ ঘণ্টা এবং ঢাকার বাইরে ২–৪ দিনে ডেলিভারি হয়। কুরিয়ারের কারণে দেরি হলে আমরা জানাব। ডেলিভারি চার্জ চেকআউটে দেখানো হয়।</p>
 <h2>ইউজড পার্টস বিক্রির বিজ্ঞাপন</h2><p>বিক্রেতা তার দেওয়া তথ্যের সত্যতার জন্য দায়ী। চুরি করা, নকল বা ভুল তথ্যের বিজ্ঞাপন ছাড়াই মুছে ফেলা হবে।</p>
@@ -277,6 +279,20 @@ infoPage('/return-policy/', 'রিটার্ন ও ওয়ারেন্�
 <h2>ওয়ারেন্টি প্রযোজ্য নয় যখন</h2><ul><li>ফিজিক্যাল ড্যামেজ: ভাঙা, ফাটা, পানিতে ভেজা বা পোড়া।</li><li>ডিসপ্লের প্রটেক্টিভ ফিল্ম তুলে ফেলা বা লাগানোর সময় ফ্লেক্স কেবল ছিঁড়ে যাওয়া।</li><li>ওয়ারেন্টি স্টিকার নষ্ট বা মুছে ফেলা।</li></ul>
 <h2>কীভাবে রিটার্ন করবেন</h2><ol><li>WhatsApp 01974585757 নম্বরে অর্ডার নম্বর, সমস্যার ছবি বা ভিডিও পাঠান।</li><li>আমাদের টিম যাচাই করে কুরিয়ারে পণ্য ফেরত পাঠানোর নিয়ম জানাবে।</li><li>পণ্য পরীক্ষার পর রিপ্লেসমেন্ট বা রিফান্ড দেওয়া হবে।</li></ol>
 <h2>যোগাযোগ</h2>${CONTACT}`);
+
+infoPage('/delivery-payment/', 'ডেলিভারি ও পেমেন্ট', 'ডেলিভারি ও পেমেন্ট', 'PartsBazar BD এর ডেলিভারি সময়, ডেলিভারি চার্জ, ক্যাশ অন ডেলিভারি ও বিকাশ, নগদ, রকেট পেমেন্টের নিয়ম।', `
+<p>আমরা ঢাকা থেকে সারা বাংলাদেশের ৬৪ জেলায় কুরিয়ারের মাধ্যমে মোবাইল পার্টস পাঠাই। অর্ডারের পর আমাদের প্রতিনিধি ফোনে মডেল ও কন্ডিশন মিলিয়ে নেন, তারপর পার্টস পরীক্ষা করে প্যাক করা হয়।</p>
+<h2>ডেলিভারির সময়</h2><ul><li>ঢাকা শহরের ভেতরে: সাধারণত ২৪ থেকে ৪৮ ঘণ্টা।</li><li>ঢাকার বাইরে: সাধারণত ২ থেকে ৪ কর্মদিবস।</li><li>শুক্রবার, সরকারি ছুটি বা খারাপ আবহাওয়ায় কুরিয়ারের কারণে দেরি হতে পারে, এমন হলে আমরা জানিয়ে দিই।</li></ul>
+<h2>ডেলিভারি চার্জ</h2><p>ডেলিভারি চার্জ ঢাকার ভেতরে ও বাইরে আলাদা। আপনার এলাকার চার্জ অর্ডার করার সময় চেকআউট পেজে দেখানো হয় এবং ফোনে অর্ডার নিশ্চিত করার সময় আবার জানানো হয়।</p>
+<h2>পেমেন্টের উপায়</h2><ul><li><b>ক্যাশ অন ডেলিভারি:</b> পার্টস হাতে পেয়ে, দেখে তারপর ডেলিভারিম্যানকে টাকা দিন।</li><li><b>বিকাশ, নগদ, রকেট:</b> অর্ডার নিশ্চিত হওয়ার পর মোবাইল ব্যাংকিংয়ে পেমেন্ট করা যায়।</li><li><b>অনলাইন পেমেন্ট:</b> চেকআউটে অনলাইন পেমেন্ট বেছে নিলে বিকাশ, নগদ, রকেট, উপায় বা ব্যাংক কার্ডে সাথে সাথে পেমেন্ট করা যায়।</li></ul>
+<h2>পার্টস হাতে পাওয়ার পর</h2><p>ডেলিভারিম্যানের সামনেই প্যাকেট খুলে পার্টসের নাম, মডেল ও অবস্থা দেখে নিন। কীভাবে পরীক্ষা করবেন তা জানতে পড়ুন: <a href="/guides/check-parts-on-delivery/">পার্টস হাতে পেয়ে কীভাবে চেক করবেন</a>। ভুল বা ত্রুটিপূর্ণ পার্টস পেলে ৭ দিনের মধ্যে জানান, বিস্তারিত <a href="/return-policy/">রিটার্ন ও ওয়ারেন্টি পলিসি</a> তে।</p>
+<h2>যোগাযোগ</h2>${CONTACT}`);
+
+// ---- গাইড ও টিপস ----
+infoPage('/guides/', 'গাইড ও টিপস', 'মোবাইল পার্টস গাইড ও রিপেয়ার টিপস', 'মোবাইল পার্টস কেনা, সঠিক মডেল মেলানো, ডিসপ্লে, ব্যাটারি, চার্জিং ও পানিতে পড়া ফোন নিয়ে সহজ বাংলা গাইড।', `
+<p>পার্টস কেনার আগে ও ফোন মেরামতের সময় যে প্রশ্নগুলো সবচেয়ে বেশি আসে, সেগুলোর উত্তর নিচের গাইডগুলোতে সহজ ভাষায় দেওয়া হয়েছে।</p>
+<ul>${GUIDES.map(g => `<li><a href="/guides/${g.slug}/"><b>${g.h1}</b></a><br><span style="color:#5b6475">${g.desc}</span></li>`).join('')}</ul>`);
+for (const g of GUIDES) infoPage(`/guides/${g.slug}/`, g.h1, g.h1, g.desc, g.html + `<h2>আরও গাইড</h2><ul>${GUIDES.filter(x => x.slug !== g.slug).slice(0, 5).map(x => `<li><a href="/guides/${x.slug}/">${x.h1}</a></li>`).join('')}</ul><p><a href="/guides/">সব গাইড দেখুন</a></p>`);
 
 // ---- 404 ----
 page({ url: '/404.html', route: '', prio: null, title: 'পেজ পাওয়া যায়নি | PartsBazar BD', desc: 'এই পেজটি পাওয়া যায়নি।', body: '' });
