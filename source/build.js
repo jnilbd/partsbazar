@@ -83,6 +83,7 @@ const ORG = { "@context": "https://schema.org", "@type": "Store", "@id": SITE + 
 const crumbs = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": list.map(([n, u], i) => ({ "@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u })) });
 const urls = [];
 const VALID = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);
+const VALID_FROM = new Date().toISOString().slice(0, 10); // prices are set at build time
 const SHIP = { "@type": "OfferShippingDetails", "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "BD" }, "shippingRate": { "@type": "MonetaryAmount", "value": 130, "currency": "BDT" }, "deliveryTime": { "@type": "ShippingDeliveryTime", "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }, "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 4, "unitCode": "DAY" } } };
 const RETURNS = { "@type": "MerchantReturnPolicy", "applicableCountry": "BD", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 7, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/FreeReturn" };
 
@@ -197,7 +198,7 @@ for (const m of MODELS) for (const p of PARTS) {
     "@context": "https://schema.org", "@type": "Product", "name": `${m.full} ${p.en}`, "alternateName": `${m.full} ${p.bn}`,
     "image": ogOf(m), "sku": sku(m, p), "mpn": sku(m, p), "category": "Mobile Phone Parts > " + p.en, "brand": { "@type": "Brand", "name": m.brand },
     "description": `${m.full} ${p.en} (${p.bn}) for Bangladesh: original, compatible (non-brand OEM) and used options with warranty. Cash on delivery across Bangladesh.`,
-    "offers": os.map(o => ({ "@type": "Offer", "url": SITE + iURL(m, p), "name": o.c.bn, "priceCurrency": "BDT", "price": o.price, "priceValidUntil": VALID, "availability": o.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", "itemCondition": o.c.k === 'us' ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition", "seller": { "@id": SITE + "/#store" }, "shippingDetails": SHIP, "hasMerchantReturnPolicy": RETURNS }))
+    "offers": os.map(o => ({ "@type": "Offer", "url": SITE + iURL(m, p), "name": o.c.bn, "priceCurrency": "BDT", "price": o.price, "validFrom": VALID_FROM, "priceValidUntil": VALID, "availability": o.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", "itemCondition": o.c.k === 'us' ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition", "seller": { "@id": SITE + "/#store" }, "shippingDetails": SHIP, "hasMerchantReturnPolicy": RETURNS }))
   }, crumbs([['হোম', '/'], [b.name, bURL(b)], [m.name, mURL(m)], [p.bn, iURL(m, p)]]), { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
     [`${m.full} ${p.bn} এর দাম কত?`, `বাংলাদেশে ${m.full} ${p.bn} (${p.en}) এর দাম ${tk(lo)} থেকে ${tk(hi)}: ${os.map(o => o.c.bn + ' ' + tk(o.price)).join(', ')}।`],
     [`${m.full} ${p.bn} কি ঢাকার বাইরে পাঠানো যায়?`, 'হ্যাঁ, সারা বাংলাদেশে ৬৪ জেলায় হোম ডেলিভারি। ক্যাশ অন ডেলিভারি, বিকাশ, নগদ ও রকেটে পেমেন্ট করা যায়।'],
